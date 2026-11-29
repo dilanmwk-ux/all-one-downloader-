@@ -976,6 +976,16 @@
   /* Kartu hasil hanya memudar, supaya posisi auto-scroll tidak meleset */
   body[data-tab] #resultCard[data-view] { animation-name: mi-fade; scroll-margin-top: calc(96px + env(safe-area-inset-top, 0px)); }
   @keyframes mi-fade { from { opacity: 0; } }
+  /* Slider foto di kartu hasil */
+  #resultCard .thumb.has-slider { position: relative; display: block; width: 100% !important; max-width: none !important; height: auto !important; aspect-ratio: 1 / 1; padding: 0 !important; overflow: hidden; background: #000; }
+  .slider-track { display: flex; width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .slider-track::-webkit-scrollbar { display: none; }
+  .slider-slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; place-items: center; color: #fff; font-size: .8rem; }
+  .thumb.has-slider .slider-slide img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+  .slider-btn { position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border: 2px solid #000; border-radius: 50%; background: #fff; color: #000; font: 900 1.4rem/1 sans-serif; cursor: pointer; }
+  .slider-btn.prev { left: 8px; } .slider-btn.next { right: 8px; }
+  .slider-btn:disabled { opacity: .35; cursor: default; }
+  .slider-count { position: absolute; right: 8px; top: 8px; padding: 4px 10px; border: 2px solid #000; border-radius: 999px; background: var(--acid-lime); color: #000; font: 800 .75rem var(--font-mono); }
 </style>
 </head>
 <body data-tab="home">
@@ -2383,6 +2393,9 @@
   // ===== DAFTAR UPDATE =====
   // Update baru ditaruh PALING ATAS dengan id yang lebih besar.
   const UPDATES = [
+    { id: 16, date: '29 November 2026', title: 'Slide foto', items: [
+      'Hasil dengan banyak foto bisa digeser untuk melihat semuanya'
+    ] },
     { id: 15, date: '29 November 2026', title: 'Perbaikan animasi', items: [
       'Posisi scroll ke hasil unduhan diperbaiki'
     ] },
@@ -2510,6 +2523,69 @@
       if (input.value !== before || ++tries > 20) clearInterval(timer);
     }, 100);
   });
+})();
+</script>
+<script>
+(() => {
+  // Hasil berisi 2 foto atau lebih bisa digeser seperti slide
+  const panel = document.getElementById('resultPanel');
+  const setup = () => {
+    const thumb = panel.querySelector('.thumb');
+    if (!thumb || thumb.dataset.slider || thumb.dataset.player || thumb.querySelector('video')) return;
+    const photos = [...panel.querySelectorAll('.dl-actions a.js-dl')].filter(a =>
+      /foto|gambar|image|photo|slide/i.test(a.textContent) && /^https?:/i.test(a.dataset.source || ''));
+    if (photos.length < 2) return;
+    thumb.dataset.slider = '1';
+
+    const make = (tag, cls) => { const el = document.createElement(tag); el.className = cls; return el; };
+    const track = make('div', 'slider-track');
+    track.tabIndex = 0;
+    track.setAttribute('aria-label', 'Geser untuk melihat semua foto');
+
+    photos.forEach((a, n) => {
+      const slide = make('div', 'slider-slide');
+      const img = new Image();
+      img.alt = `Foto ${n + 1} dari ${photos.length}`;
+      img.loading = n < 2 ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      img.referrerPolicy = 'no-referrer';
+      // Link asli dulu, kalau gagal lewat server unduhan
+      let triedBackup = false;
+      img.onerror = () => {
+        if (!triedBackup) { triedBackup = true; img.src = a.getAttribute('href'); }
+        else slide.textContent = `Foto ${n + 1} gagal dimuat`;
+      };
+      img.src = a.dataset.source;
+      slide.append(img);
+      track.append(slide);
+    });
+
+    const count = make('span', 'slider-count');
+    const prev = make('button', 'slider-btn prev');
+    const next = make('button', 'slider-btn next');
+    prev.type = next.type = 'button';
+    prev.textContent = '‹';
+    next.textContent = '›';
+    prev.setAttribute('aria-label', 'Foto sebelumnya');
+    next.setAttribute('aria-label', 'Foto berikutnya');
+
+    const index = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
+    const update = () => {
+      const n = Math.max(0, Math.min(photos.length - 1, index()));
+      count.textContent = `${n + 1} / ${photos.length}`;
+      prev.disabled = n === 0;
+      next.disabled = n === photos.length - 1;
+    };
+    const move = step => track.scrollTo({ left: (index() + step) * track.clientWidth, behavior: 'smooth' });
+    prev.onclick = () => move(-1);
+    next.onclick = () => move(1);
+    track.addEventListener('scroll', update, { passive: true });
+
+    thumb.classList.add('has-slider');
+    thumb.replaceChildren(track, count, prev, next);
+    update();
+  };
+  new MutationObserver(setup).observe(panel, { childList: true, subtree: true });
 })();
 </script>
 </body>
