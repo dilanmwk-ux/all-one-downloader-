@@ -22,6 +22,7 @@ Ketersediaan unduhan bergantung pada API pihak ketiga tersebut.
 - Riwayat hingga 20 item, tersimpan di browser (**Hapus Semua** langsung menghapus tanpa konfirmasi)
 - Unduh file lewat `api/download.js`
 - Lonceng notifikasi berisi daftar update (angka merah muncul kalau ada yang belum dibaca). Tambahkan update baru di array `UPDATES` pada `index.html`
+- Hasil dengan 2 foto atau lebih bisa digeser seperti slide
 - Pemutar video di hasil untuk semua layanan yang menyediakan link video
 - Animasi loading, tombol **Bagikan link** dan **Unduh link lain**
 - Pasang aplikasi dari tab Info
