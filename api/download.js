@@ -22,6 +22,29 @@ function isAllowed(u) {
   return true;
 }
 
+// MediaFire sering memberi link halaman, bukan file. Ambil link file asli dari tombol download-nya.
+const isMediaFirePage = u => u.protocol === 'https:' && /^(www\.)?mediafire\.com$/i.test(u.hostname);
+
+function mediaFireDirect(html) {
+  const found = [];
+  const button = html.match(/<a\b[^>]*\bid=["']downloadButton["'][^>]*>/i)?.[0] || '';
+  // Cara 1: link disamarkan dalam base64
+  const scrambled = button.match(/\bdata-scrambled-url=["']([A-Za-z0-9+/=]+)["']/i)?.[1];
+  if (scrambled) { try { found.push(atob(scrambled)); } catch {} }
+  // Cara 2: href biasa pada tombol
+  found.push(button.match(/\bhref=["'](https:[^"']+)["']/i)?.[1]);
+  // Cara 3: cari alamat server unduhan di seluruh halaman
+  found.push(html.match(/https:\/\/download\d*\.mediafire\.com\/[^"'\s<>\\]+/i)?.[0]);
+
+  for (const link of found) {
+    try {
+      const u = new URL(link.replace(/&amp;/g, '&'));
+      if (u.protocol === 'https:' && /^download\d*\.mediafire\.com$/i.test(u.hostname) && !u.port) return u;
+    } catch {}
+  }
+  return null;
+}
+
 function fail(status, message, target) {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const open = target ? `<p><a href="${esc(target)}" rel="noreferrer">Buka link asli</a></p>` : '';
@@ -49,6 +72,7 @@ export default async function handler(req) {
   const timer = setTimeout(() => abort.abort(), 20000); // hanya untuk menunggu header
   try {
     let upstream;
+    let resolved = false;
     for (let hop = 0; ; hop++) {
       if (!isAllowed(target)) return fail(403, 'Alamat file tidak diizinkan.');
       upstream = await fetch(target.href, {
@@ -57,9 +81,22 @@ export default async function handler(req) {
         signal: abort.signal
       });
       const location = upstream.headers.get('location');
-      if (upstream.status < 300 || upstream.status >= 400 || !location) break;
-      if (hop >= 5) return fail(502, 'Terlalu banyak pengalihan.', target.href);
-      target = new URL(location, target);
+      if (upstream.status >= 300 && upstream.status < 400 && location) {
+        if (hop >= 6) return fail(502, 'Terlalu banyak pengalihan.', target.href);
+        target = new URL(location, target);
+        continue;
+      }
+      // Halaman MediaFire: lanjut ke file aslinya (sekali saja)
+      if (!resolved && upstream.ok && isMediaFirePage(target) && /html/i.test(upstream.headers.get('content-type') || '')) {
+        const direct = mediaFireDirect(await upstream.text());
+        if (!direct) {
+          return fail(502, 'Link file MediaFire tidak ditemukan. File mungkin sudah dihapus, diberi kata sandi, atau MediaFire memblokir server.', target.href);
+        }
+        resolved = true;
+        target = direct;
+        continue;
+      }
+      break;
     }
     clearTimeout(timer);
 
