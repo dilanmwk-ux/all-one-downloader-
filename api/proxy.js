@@ -53,7 +53,15 @@ export default async function handler(req, res) {
     });
 
     const data = await response.json().catch(() => null);
-    if (data === null) {
+
+    // Catat kegagalan penyedia API di log Vercel (tanpa link milik pengguna)
+    if (!response.ok || data === null || data.status === false) {
+      const target = new URL(url);
+      console.error('API gagal:', target.hostname + target.pathname, 'HTTP', response.status,
+        String(data?.message || data?.msg || data?.error || 'bukan JSON').slice(0, 200));
+    }
+
+    if (data === null || typeof data !== 'object') {
       return res.status(502).json({ error: `Server API mengirim respons tidak valid (HTTP ${response.status})` });
     }
 
