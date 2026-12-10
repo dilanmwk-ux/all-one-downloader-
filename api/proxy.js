@@ -1,4 +1,5 @@
 import { checkLimit } from './_limit.js';
+import { authEnabled, getSession } from './_auth.js';
 
 export default async function handler(req, res) {
   // 1. Tangani Preflight CORS
@@ -7,6 +8,11 @@ export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     return res.status(200).end();
+  }
+
+  // Wajib login kalau fitur akun aktif (mencegah bot memakai proxy ini)
+  if (authEnabled() && !(await getSession(req))) {
+    return res.status(401).json({ error: 'Masuk dulu untuk memakai layanan ini.', code: 'AUTH_REQUIRED' });
   }
 
   // 2. Ambil URL target dari query parameter
