@@ -14,6 +14,8 @@ YouTube, Apple Music, Instagram, CapCut, TikTok, Spotify, MediaFire, Facebook, d
 Ketersediaan unduhan bergantung pada API pihak ketiga tersebut.
 
 ## Fitur
+- **Profil**: tab Profil di samping Info berisi foto profil (bisa diganti/dihapus), nama, bio, label peran **DEV** atau **USER**, email, tanggal bergabung, dan jumlah riwayat
+- **Akun**: daftar dengan nama, email, dan kata sandi, lalu verifikasi **kode OTP 6 digit lewat Gmail**. Unduhan hanya bisa dipakai setelah masuk
 - Tampilan aplikasi dengan menu **Beranda**, **Riwayat**, dan **Info**
 - Bagian **Riwayat terbaru** (3 item) di Beranda; hasil tampil tepat di bawah kolom link
 - Pilih layanan lewat ikon, atau terdeteksi otomatis dari link
@@ -32,12 +34,17 @@ Ketersediaan unduhan bergantung pada API pihak ketiga tersebut.
 ## Struktur Proyek
 ```text
 ├── api/
+│   ├── _auth.js           # Sesi, hash kata sandi, OTP
 │   ├── _limit.js          # Batas request (Upstash Redis)
+│   ├── _redis.js          # Klien Upstash Redis
+│   ├── auth.js            # Daftar, OTP, masuk, keluar
 │   ├── download.js        # Mengalirkan file untuk diunduh
 │   └── proxy.js           # Proxy CORS untuk API
 ├── index.html             # Tampilan dan logika web
 ├── sw.js                  # Cache halaman untuk offline
 ├── manifest.webmanifest   # Pengaturan pemasangan di HP
+├── package.json           # Dependensi (nodemailer)
+├── .env.example           # Daftar environment variable
 ├── icon-192.png
 ├── icon-512.png
 ├── vercel.json
@@ -62,7 +69,39 @@ Batas per IP: 30 request/menit untuk `api/proxy.js` dan 60 request/menit untuk `
 2. Di Vercel, buka **Settings > Environment Variables**, lalu isi `UPSTASH_REDIS_REST_URL` dan `UPSTASH_REDIS_REST_TOKEN`.
 3. Deploy ulang.
 
-Tanpa variabel ini, atau saat Redis gangguan, web tetap jalan tanpa batas request. Jangan simpan token di kode atau repository.
+Tanpa variabel ini, atau saat Redis gangguan, batas request dilewati (web tetap jalan) dan fitur akun nonaktif. Jangan simpan token di kode atau repository.
+
+## Akun & verifikasi OTP
+Tiga environment variable baru (selain Upstash di atas) di **Settings > Environment Variables**:
+
+| Nama | Isi |
+|---|---|
+| `AUTH_SECRET` | Teks acak minimal 32 karakter untuk menandatangani sesi. Buat dengan `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+| `GMAIL_USER` | Alamat Gmail pengirim kode OTP |
+| `GMAIL_APP_PASSWORD` | **Sandi aplikasi** Gmail (bukan sandi Gmail biasa) |
+
+Cara membuat sandi aplikasi: aktifkan Verifikasi 2 Langkah di akun Google, buka <https://myaccount.google.com/apppasswords>, buat sandi, lalu salin 16 karakternya.
+
+Setelah mengisi, **deploy ulang**. Akun aktif kalau `AUTH_SECRET` dan Upstash terisi. Kalau belum, situs berjalan seperti sebelumnya tanpa login.
+
+**Alur daftar**: isi nama, email, kata sandi → kode 6 digit dikirim ke email → akun baru dibuat setelah kode benar. Akun tidak tersimpan sebelum email terverifikasi.
+
+**Perlindungan dari bot dan akun massal**
+- Kode OTP berlaku 10 menit, sekali pakai, maksimal 5 kali salah, dan kirim ulang diberi jeda 60 detik
+- Batas daftar per IP (6 per jam, 15 per hari), batas 3 kode per email per jam, dan batas global 400 email per hari agar akun Gmail pengirim tidak diblokir
+- Alias email dianggap satu akun: `nama+apa@...` dan, untuk Gmail, titik di nama (`n.a.m.a@gmail.com`)
+- Email sekali pakai ditolak (daftar domain ada di `BLOCKED_DOMAINS` pada `api/auth.js`)
+- Kolom jebakan tersembunyi untuk bot pengisi formulir
+- `api/proxy.js` dan `api/download.js` menolak permintaan tanpa login (401)
+- Kata sandi disimpan sebagai hash PBKDF2-SHA256 dengan salt, sesi memakai cookie `HttpOnly` + `Secure` + `SameSite=Lax` selama 30 hari
+- Batas request akun gagal tertutup: kalau Redis bermasalah, daftar dan masuk ditolak (tidak dilewatkan)
+
+**Profil & peran**
+- Peran `dev` diberikan otomatis ke akun yang emailnya sama dengan `DEV_EMAIL` (bawaan: `muhammadfajarr1p@gmail.com`, bisa diganti lewat environment variable `DEV_EMAIL`). Karena email diverifikasi OTP, peran ini tidak bisa dipalsukan. Akun lain berperan `user`.
+- Foto profil dipotong persegi dan dikecilkan ke 256 px (JPEG) di browser, lalu disimpan di Redis (maks. 150 KB). Foto hanya bisa dilihat pemiliknya sendiri.
+- Nama (2-40 karakter) dan bio (maks. 80 karakter) bisa diedit di tab Profil.
+
+Data akun disimpan di Upstash Redis: nama, bio, email, foto profil, dan hash kata sandi.
 
 ## Menambah Domain API
 Setiap domain API baru harus dimasukkan ke `allowedHosts` di `api/proxy.js`. Jika tidak, request ditolak dengan pesan "Domain tidak diizinkan".
