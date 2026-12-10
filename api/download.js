@@ -1,4 +1,5 @@
 import { checkLimit } from './_limit.js';
+import { authEnabled, getSession } from './_auth.js';
 
 export const config = { runtime: 'edge' };
 
@@ -56,6 +57,8 @@ function fail(status, message, target) {
 
 export default async function handler(req) {
   if (req.method !== 'GET') return fail(405, 'Metode tidak diizinkan.');
+  // Wajib login kalau fitur akun aktif
+  if (authEnabled() && !(await getSession(req))) return fail(401, 'Masuk dulu untuk mengunduh. Buka halaman utama lalu masuk ke akunmu.');
   // Jangan biarkan situs lain menumpang bandwidth proxy ini
   if (req.headers.get('sec-fetch-site') === 'cross-site') return fail(403, 'Akses dari situs lain ditolak.');
 
