@@ -664,7 +664,7 @@
   .faq-q i { transition: transform 0.2s ease; flex-shrink: 0; }
   .faq-item.open .faq-q i { transform: rotate(45deg); }
   .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
-  .faq-item.open .faq-a { max-height: 180px; }
+  .faq-item.open .faq-a { max-height: 280px; }
   .faq-a p { padding: 14px 16px; font-size: 0.86rem; color: var(--ink-dim); line-height: 1.55; }
 
   .toast {
@@ -987,8 +987,112 @@
   .slider-btn:disabled { opacity: .35; cursor: default; }
   .slider-count { position: absolute; right: 8px; top: 8px; padding: 4px 10px; border: 2px solid #000; border-radius: 999px; background: var(--acid-lime); color: #000; font: 800 .75rem var(--font-mono); }
 </style>
+<style id="auth-ui">
+  html.auth-wait main, html.auth-wait .tabbar { visibility: hidden; }
+  .auth { position: fixed; inset: 0; z-index: 200; display: flex; padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); background: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
+  .auth[hidden] { display: none; }
+  .auth-card { width: 100%; max-width: 448px; margin: auto; padding: 22px 18px 18px; background: var(--surface); color: var(--ink); border: 2px solid var(--ink); border-radius: 22px; box-shadow: 4px 4px 0 var(--shadow-color); }
+  .auth-brand { display: flex; justify-content: center; margin-bottom: 18px; }
+  .auth-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-bottom: 18px; border: 2px solid var(--ink); border-radius: 16px; background: var(--bg); }
+  .auth-seg[hidden] { display: none; }
+  .auth-seg button { min-height: 42px; border: 2px solid transparent; border-radius: 11px; font: 800 .9rem var(--font-display); color: var(--ink); transition: background-color .2s, color .2s; }
+  .auth-seg button[aria-selected="true"] { background: var(--acid-lime); color: #000; border-color: #000; }
+  .auth h1 { margin: 0 0 6px; font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+  .auth-sub { margin: 0 0 16px; font-size: .88rem; line-height: 1.5; color: var(--ink-dim); overflow-wrap: anywhere; }
+  .auth-msg { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; padding: 11px 13px; border: 2px solid var(--ink); border-radius: 12px; color: #000; font-size: .84rem; font-weight: 700; line-height: 1.4; }
+  .auth-msg[hidden] { display: none; }
+  .auth-msg i { margin-top: 2px; flex-shrink: 0; }
+  .auth-msg.err { background: var(--coral-pink); }
+  .auth-msg.info { background: var(--acid-lime); }
+  .auth-form[hidden] { display: none; }
+  .field { display: block; margin-bottom: 14px; }
+  .field-label { display: block; margin-bottom: 6px; font-size: .82rem; font-weight: 800; }
+  .field-box { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 6px 0 14px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg); transition: background-color .15s; }
+  .field-box > i { width: 18px; text-align: center; color: var(--ink-dim); flex-shrink: 0; }
+  .field-box:focus-within { background: var(--surface); outline: 3px solid var(--electric-yellow); outline-offset: 1px; }
+  .field-box:has(input[aria-invalid="true"]) { border-color: var(--danger); }
+  .field-box input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--ink); font-size: 1rem; font-weight: 500; outline: none; }
+  .field-box input::placeholder { color: var(--ink-dim); opacity: .7; }
+  .eye { width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; color: var(--ink); }
+  .eye:active { background: var(--surface-alt); }
+  .otp { text-align: center; font: 800 1.9rem var(--font-mono) !important; letter-spacing: .45em; padding-left: .45em; }
+  .otp-box { height: 66px; padding: 0 6px; }
+  .meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+  .meter i { height: 6px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--surface-alt); transition: background-color .2s; }
+  .meter[data-level="1"] i:nth-child(-n+1) { background: var(--coral-pink); }
+  .meter[data-level="2"] i:nth-child(-n+2) { background: var(--electric-yellow); }
+  .meter[data-level="3"] i:nth-child(-n+3) { background: var(--sky-cyan); }
+  .meter[data-level="4"] i { background: var(--acid-lime); }
+  .meter-label { margin-top: 6px; font: 600 .72rem var(--font-mono); color: var(--ink-dim); }
+  .auth-btn { width: 100%; min-height: 54px; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 2px solid var(--ink); border-radius: 14px; background: var(--acid-lime); color: #000; box-shadow: 3px 3px 0 var(--shadow-color); font: 800 .98rem var(--font-display); transition: background-color .15s, scale .16s cubic-bezier(.3,1.6,.5,1), translate .16s; }
+  .auth-btn:hover:not(:disabled) { background: var(--electric-yellow); }
+  .auth-btn:active:not(:disabled) { scale: .97; translate: 2px 2px; box-shadow: 1px 1px 0 var(--shadow-color); }
+  .auth-btn:disabled { opacity: .65; cursor: not-allowed; }
+  .auth-btn.is-busy::after { content: ""; width: 16px; height: 16px; border: 2.5px solid #000; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+  .auth-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+  .auth-link { min-height: 42px; padding: 0 4px; color: var(--ink); font: 700 .85rem var(--font-display); text-decoration: underline; text-underline-offset: 3px; }
+  .auth-link:disabled { opacity: .55; text-decoration: none; cursor: default; }
+  .auth-hint { margin: 10px 0 0; font-size: .76rem; line-height: 1.5; color: var(--ink-dim); text-align: center; }
+  .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .acct { display: flex; align-items: center; gap: 12px; margin: 12px 14px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 14px; background: var(--bg); }
+  .acct-ava { width: 44px; height: 44px; display: grid; place-items: center; flex-shrink: 0; border: 2px solid #000; border-radius: 14px; background: var(--acid-lime); color: #000; font-weight: 900; font-size: 1.1rem; }
+  .acct-text { min-width: 0; }
+  .acct-text b, .acct-text small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acct-text small { color: var(--ink-dim); font-size: .78rem; }
+  .nav-actions .acct-btn { background: var(--acid-lime); color: #000; font-weight: 900; font-size: 1rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .auth-card { animation: mo-zoom .45s ease backwards; }
+    .auth-in { animation: mi-up .3s ease backwards; }
+    .auth-msg.err { animation: auth-shake .35s ease; }
+  }
+  @keyframes auth-shake { 25% { translate: -6px 0; } 50% { translate: 6px 0; } 75% { translate: -3px 0; } }
+</style>
+<style id="profile-ui">
+  .tabbar button[hidden] { display: none; }
+  .tabbar.has-profile { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  body[data-tab="profile"] [data-view="profile"] { display: block !important; }
+  .nav-actions .acct-btn { overflow: hidden; padding: 0; }
+  .acct-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pf-top { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 16px 6px; }
+  .pf-ava-wrap { position: relative; margin-bottom: 16px; }
+  .pf-ava { position: relative; width: 112px; height: 112px; display: grid; place-items: center; overflow: hidden; border: 2.5px solid #000; border-radius: 32px; background: var(--acid-lime); color: #000; font: 900 2.8rem var(--font-display); box-shadow: 4px 4px 0 var(--shadow-color); cursor: pointer; }
+  .pf-ava img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pf-ava.is-busy::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='14' fill='none' stroke='%23fff' stroke-width='4' stroke-dasharray='60 30'/%3E%3C/svg%3E") center / 34px no-repeat; animation: spin .8s linear infinite; }
+  .pf-cam { position: absolute; right: -10px; bottom: -10px; width: 42px; height: 42px; display: grid; place-items: center; border: 2px solid #000; border-radius: 14px; background: var(--electric-yellow); color: #000; box-shadow: 2px 2px 0 var(--shadow-color); font-size: 1rem; transition: scale .16s cubic-bezier(.3,1.6,.5,1); }
+  .pf-cam:active { scale: .9; }
+  .pf-name { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+  .role-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 3px 11px; border: 2px solid #000; border-radius: 8px; color: #000; font: 800 .74rem var(--font-mono); letter-spacing: .04em; box-shadow: 2px 2px 0 var(--shadow-color); }
+  .role-badge.dev { background: var(--acid-lime); }
+  .role-badge.user { background: var(--sky-cyan); }
+  .pf-bio { margin-top: 10px; max-width: 320px; font-size: .9rem; line-height: 1.5; color: var(--ink-dim); overflow-wrap: anywhere; }
+  .pf-bio.empty { font-style: italic; opacity: .75; }
+  .pf-actions { display: grid; gap: 2px; width: 100%; margin-top: 16px; }
+  .pf-link { min-height: 40px; color: var(--ink); font: 700 .85rem var(--font-display); text-decoration: underline; text-underline-offset: 3px; }
+  .pf-link[hidden], .pf-form[hidden], .pf-actions[hidden] { display: none; }
+  .pf-form { padding: 14px 14px 4px; }
+  .pf-form .field-box.area { height: auto; min-height: 88px; align-items: flex-start; padding-top: 4px; }
+  .field-box textarea { flex: 1; min-width: 0; padding: 12px 0; border: 0; background: transparent; color: var(--ink); font: 500 1rem var(--font-display); line-height: 1.4; outline: none; resize: none; }
+  .pf-count { margin-top: 6px; text-align: right; font: 600 .72rem var(--font-mono); color: var(--ink-dim); }
+  .pf-form-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+  .pf-form-btns .auth-btn { margin-top: 0; }
+  .pf-form-btns .extra-btn { min-height: 54px; }
+  .pf-rows { padding: 6px 16px 10px; }
+  .pf-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-bottom: 2px solid var(--ink); font-size: .86rem; }
+  .pf-row:last-child { border-bottom: 0; }
+  .pf-row b { flex-shrink: 0; }
+  .pf-row span { min-width: 0; text-align: right; color: var(--ink-dim); font-family: var(--font-mono); font-size: .78rem; overflow-wrap: anywhere; }
+  .pf-card-actions { padding: 0 14px 14px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pf-top > * { animation: mi-up .4s ease backwards; }
+    .pf-top > :nth-child(2) { animation-delay: .06s; } .pf-top > :nth-child(3) { animation-delay: .1s; }
+    .pf-top > :nth-child(4) { animation-delay: .14s; } .pf-top > :nth-child(5) { animation-delay: .18s; }
+    .pf-rows .pf-row { animation: mo-slide .45s ease backwards; }
+    .pf-rows .pf-row:nth-child(2) { animation-delay: .06s; } .pf-rows .pf-row:nth-child(3) { animation-delay: .12s; } .pf-rows .pf-row:nth-child(4) { animation-delay: .18s; }
+  }
+</style>
 </head>
 <body data-tab="home">
+<script>try{var d=document.documentElement;if(localStorage.getItem('nexus_theme')==='dark')document.body.classList.add('dark');if(!localStorage.getItem('aio_u')){d.classList.add('auth-wait');setTimeout(function(){d.classList.remove('auth-wait')},3000)}}catch(e){}</script>
 
 <header class="topbar">
   <div class="container topbar-inner">
@@ -1016,7 +1120,7 @@
 <main class="container">
   <section class="hero">
     <div class="hero-stickers">
-      <span class="sticker lime"><i class="fas fa-check"></i> 8 PLATFORM</span>
+      <span class="sticker lime"><i class="fas fa-check"></i> 9 PLATFORM</span>
       <span class="sticker cyan"><i class="fas fa-wand-magic-sparkles"></i> AUTO-DETECT URL</span>
       <span class="sticker pink"><i class="fas fa-ban"></i> TANPA WATERMARK</span>
     </div>
@@ -1147,7 +1251,7 @@
         </span>
       </div>
       <div class="spec-list">
-        <div class="spec-row"><span class="spec-key">Versi Aplikasi</span><span class="kbd-tag">v1.0</span></div>
+        <div class="spec-row"><span class="spec-key">Versi Aplikasi</span><span class="kbd-tag">v1.2</span></div>
         <div class="spec-row"><span class="spec-key">Platform Didukung</span><span class="kbd-tag">9 Platform</span></div>
         <div class="spec-row"><span class="spec-key">Format Unduhan</span><span class="kbd-tag">MP4 · MP3 · Foto</span></div>
       </div>
@@ -1163,7 +1267,7 @@
     <div class="faq-list">
       <div class="faq-item">
         <button type="button" class="faq-q">Apakah layanan ini gratis? <i class="fas fa-plus"></i></button>
-        <div class="faq-a"><p>Ya, gratis dan tanpa pendaftaran akun. Untuk mencegah spam, jumlah permintaan per menit bisa dibatasi.</p></div>
+        <div class="faq-a"><p>Ya, gratis. Kamu perlu membuat akun (daftar dengan email lalu verifikasi kode OTP) supaya bot dan penyalahgunaan bisa dicegah. Jumlah permintaan per menit juga dibatasi.</p></div>
       </div>
       <div class="faq-item">
         <button type="button" class="faq-q">Bagaimana cara kerja deteksi platform otomatis? <i class="fas fa-plus"></i></button>
@@ -1181,11 +1285,72 @@
   <button type="button" data-go="home" aria-current="page"><i class="fas fa-house"></i>Beranda</button>
   <button type="button" data-go="history"><i class="fas fa-clock-rotate-left"></i>Riwayat</button>
   <button type="button" data-go="info"><i class="fas fa-circle-info"></i>Info</button>
+  <button type="button" data-go="profile" hidden><i class="fas fa-user"></i>Profil</button>
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite">
   <i class="fas fa-check" id="toastIcon"></i>
   <span id="toastText">Berhasil</span>
+</div>
+
+<div class="auth" id="auth" hidden>
+  <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-brand">
+      <span class="wordmark" aria-label="All-In-One Downloader">
+        <span class="wm-title" aria-hidden="true">ALL<i>IN</i><b>ONE</b></span>
+        <span class="wm-sub" aria-hidden="true">DOWNLOADER</span>
+      </span>
+    </div>
+    <div class="auth-seg" id="authSeg" role="tablist" aria-label="Masuk atau daftar">
+      <button type="button" role="tab" data-mode="login" aria-selected="true">Masuk</button>
+      <button type="button" role="tab" data-mode="register" aria-selected="false">Daftar</button>
+    </div>
+    <h1 id="authTitle">Masuk ke akunmu</h1>
+    <p class="auth-sub" id="authSub"></p>
+    <div class="auth-msg err" id="authError" role="alert" hidden><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><span></span></div>
+    <div class="auth-msg info" id="authInfo" role="status" hidden><i class="fas fa-circle-check" aria-hidden="true"></i><span></span></div>
+
+    <form class="auth-form" id="loginForm" novalidate>
+      <label class="field"><span class="field-label">Email</span>
+        <span class="field-box"><i class="fas fa-envelope" aria-hidden="true"></i>
+          <input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="nama@gmail.com"></span></label>
+      <label class="field"><span class="field-label">Kata sandi</span>
+        <span class="field-box"><i class="fas fa-lock" aria-hidden="true"></i>
+          <input type="password" name="password" autocomplete="current-password" maxlength="128" placeholder="Kata sandimu">
+          <button type="button" class="eye" data-eye aria-label="Tampilkan kata sandi"><i class="fas fa-eye" aria-hidden="true"></i></button></span></label>
+      <button class="auth-btn" type="submit">Masuk</button>
+    </form>
+
+    <form class="auth-form" id="registerForm" novalidate hidden>
+      <label class="field"><span class="field-label">Nama</span>
+        <span class="field-box"><i class="fas fa-user" aria-hidden="true"></i>
+          <input type="text" name="name" autocomplete="name" maxlength="40" placeholder="Nama panggilanmu"></span></label>
+      <label class="field"><span class="field-label">Email</span>
+        <span class="field-box"><i class="fas fa-envelope" aria-hidden="true"></i>
+          <input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="nama@gmail.com"></span></label>
+      <label class="field"><span class="field-label">Kata sandi</span>
+        <span class="field-box"><i class="fas fa-lock" aria-hidden="true"></i>
+          <input type="password" name="password" autocomplete="new-password" maxlength="128" placeholder="Minimal 8 karakter">
+          <button type="button" class="eye" data-eye aria-label="Tampilkan kata sandi"><i class="fas fa-eye" aria-hidden="true"></i></button></span>
+        <div class="meter" id="meter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="meter-label" id="meterLabel" aria-live="polite">Minimal 8 karakter</div></label>
+      <input class="hp" type="text" name="hp_check" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="auth-btn" type="submit">Kirim kode verifikasi</button>
+      <p class="auth-hint">Kami mengirim kode 6 digit ke emailmu untuk memastikan kamu manusia.</p>
+    </form>
+
+    <form class="auth-form" id="otpForm" novalidate hidden>
+      <label class="field"><span class="field-label">Kode verifikasi</span>
+        <span class="field-box otp-box">
+          <input class="otp" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="Kode verifikasi 6 digit"></span></label>
+      <button class="auth-btn" type="submit">Verifikasi &amp; masuk</button>
+      <div class="auth-row">
+        <button type="button" class="auth-link" id="resendBtn">Kirim ulang kode</button>
+        <button type="button" class="auth-link" id="backBtn">Ganti email</button>
+      </div>
+      <p class="auth-hint">Tidak ada di kotak masuk? Cek folder Spam. Kode berlaku 10 menit.</p>
+    </form>
+  </div>
 </div>
 
 <script>
@@ -1217,6 +1382,7 @@
   let currentService = 'apple';
   let currentApi     = 'https://api.nexadev.my.id/api/applemusic';
   let history        = [];
+  let HKEY           = 'nexus_history';
 
   const placeholders = {
     youtube:   'https://www.youtube.com/watch?v=…',
@@ -1904,7 +2070,7 @@
 
   function loadHistory() {
     try {
-      const parsed = JSON.parse(localStorage.getItem('nexus_history') || '[]');
+      const parsed = JSON.parse(localStorage.getItem(HKEY) || '[]');
       history = Array.isArray(parsed)
         ? parsed.filter(h => h && typeof h.url === 'string' && Object.hasOwn(serviceNames, h.service)).slice(0, 20)
         : [];
@@ -1913,8 +2079,24 @@
   }
 
   function saveHistory() {
-    try { localStorage.setItem('nexus_history', JSON.stringify(history.slice(0, 20))); } catch {}
+    try { localStorage.setItem(HKEY, JSON.stringify(history.slice(0, 20))); } catch {}
   }
+
+  // Dipanggil skrip akun: riwayat dipisah per akun di perangkat yang sama
+  window.aioHistoryCount = () => history.length;
+  window.aioScopeHistory = id => {
+    const next = id ? 'nexus_history_' + id : 'nexus_history';
+    if (id) {
+      try {
+        const legacy = localStorage.getItem('nexus_history');
+        if (legacy && localStorage.getItem(next) === null) localStorage.setItem(next, legacy);
+        localStorage.removeItem('nexus_history');
+      } catch {}
+    }
+    HKEY = next;
+    historySearch.value = '';
+    loadHistory();
+  };
 
   function addHistory(url, service) {
     history = history.filter(h => !(h.url === url && h.service === service));
@@ -2060,6 +2242,11 @@
       // Utamakan pesan asli dari penyedia API
       const reason = [json?.message, json?.msg, json?.error].find(v => typeof v === 'string' && v.trim());
       const source = `API ${serviceNames[service]}`;
+      if (res.status === 401 && json?.code === 'AUTH_REQUIRED') {
+        emptyResult('Sesimu berakhir. Silakan masuk lagi.');
+        window.dispatchEvent(new Event('aio:auth-required'));
+        return;
+      }
       if (!res.ok) {
         const fromApp = res.status === 429 || res.status === 403 || res.status === 400;
         throw new Error(fromApp ? (reason || `HTTP ${res.status}`) : `${source} menjawab HTTP ${res.status}${reason ? ': ' + reason : ''}`);
@@ -2077,7 +2264,7 @@
         addHistory(raw, service);
         showToast('Media siap diunduh!', 'fa-check');
       } else {
-        setStatus('INVALID', 'var(--coral-pink)');
+        setStatus(resultPanel.querySelector('.error-box') ? 'ERROR' : 'INVALID', 'var(--coral-pink)');
       }
     } catch (err) {
       clearTimeout(timeoutId);
@@ -2134,6 +2321,8 @@
   function applyTheme(theme) {
     document.body.classList.toggle('dark', theme === 'dark');
     themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === 'dark' ? '#121212' : '#f7f5ee';
     try { localStorage.setItem('nexus_theme', theme); } catch {}
   }
 
@@ -2393,6 +2582,23 @@
   // ===== DAFTAR UPDATE =====
   // Update baru ditaruh PALING ATAS dengan id yang lebih besar.
   const UPDATES = [
+    { id: 20, date: '10 Desember 2026', title: 'Tab Profil', items: [
+      'Tab Profil baru di samping Info: foto profil, nama, bio, dan data akun',
+      'Foto profil bisa dipilih dari galeri dan diganti kapan saja',
+      'Nama dan bio bisa diedit',
+      'Label peran DEV atau USER tampil di profil'
+    ] },
+    { id: 19, date: '10 Desember 2026', title: 'Perbaikan bug & tampilan', items: [
+      'Tampilan gelap tidak lagi berkedip terang saat dibuka',
+      'Status hasil menampilkan ERROR yang benar saat gagal',
+      'Jawaban FAQ yang panjang tidak terpotong lagi',
+      'Warna bilah browser HP mengikuti tema terang/gelap'
+    ] },
+    { id: 18, date: '10 Desember 2026', title: 'Akun & verifikasi email', items: [
+      'Masuk dan daftar akun dengan nama, email, dan kata sandi',
+      'Verifikasi email lewat kode OTP 6 digit agar bot dan akun massal tertahan',
+      'Riwayat unduhan terpisah untuk tiap akun'
+    ] },
     { id: 17, date: '29 November 2026', title: 'Unduhan MediaFire', items: [
       'Link halaman MediaFire diarahkan ke file aslinya agar langsung terunduh'
     ] },
@@ -2589,6 +2795,460 @@
     update();
   };
   new MutationObserver(setup).observe(panel, { childList: true, subtree: true });
+})();
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const gate = $('auth');
+  const errBox = $('authError'), infoBox = $('authInfo');
+  const title = $('authTitle'), sub = $('authSub'), seg = $('authSeg');
+  const forms = { login: $('loginForm'), register: $('registerForm'), otp: $('otpForm') };
+  const copy = {
+    login: ['Masuk ke akunmu', 'Gunakan email dan kata sandi yang terdaftar.'],
+    register: ['Buat akun baru', 'Daftar dengan email aktif. Kami kirim kode verifikasi 6 digit ke email itu.'],
+    otp: ['Verifikasi email', '']
+  };
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  let user = null, enabled = false, pendingEmail = '', timer = 0;
+
+  const flag = on => { try { on ? localStorage.setItem('aio_u', '1') : localStorage.removeItem('aio_u'); } catch {} };
+  const ready = () => document.documentElement.classList.remove('auth-wait');
+  const toast = (msg, icon = 'fa-check') => {
+    $('toastText').textContent = msg;
+    $('toastIcon').className = 'fas ' + icon;
+    $('toast').classList.add('show');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => $('toast').classList.remove('show'), 2600);
+  };
+
+  /* ---------- pesan ---------- */
+  const clearMsg = () => {
+    errBox.hidden = infoBox.hidden = true;
+    gate.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+  };
+  const showError = (msg, field) => {
+    infoBox.hidden = true;
+    errBox.hidden = false;
+    errBox.querySelector('span').textContent = msg;
+    errBox.style.animation = 'none'; void errBox.offsetWidth; errBox.style.animation = '';
+    if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
+  };
+  const showInfo = msg => {
+    errBox.hidden = true;
+    infoBox.hidden = false;
+    infoBox.querySelector('span').textContent = msg;
+  };
+
+  /* ---------- tampilan ---------- */
+  const lock = on => {
+    document.querySelectorAll('header.topbar, main, nav.tabbar, .offline-bar').forEach(el => on ? el.setAttribute('inert', '') : el.removeAttribute('inert'));
+    document.body.style.overflow = on ? 'hidden' : '';
+  };
+
+  const setMode = (mode, note) => {
+    clearMsg();
+    Object.entries(forms).forEach(([key, form]) => { form.hidden = key !== mode; });
+    seg.hidden = mode === 'otp';
+    seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === mode)));
+    title.textContent = copy[mode][0];
+    sub.textContent = mode === 'otp' ? `Masukkan kode 6 digit yang dikirim ke ${pendingEmail}.` : copy[mode][1];
+    const form = forms[mode];
+    form.classList.remove('auth-in'); void form.offsetWidth; form.classList.add('auth-in');
+    if (note) showInfo(note);
+    setTimeout(() => form.querySelector('input:not(.hp)')?.focus({ preventScroll: true }), 60);
+  };
+
+  const openGate = (mode = 'login', note) => {
+    ready();
+    gate.hidden = false;
+    lock(true);
+    setMode(mode, note);
+  };
+
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button[data-mode]');
+    if (b) setMode(b.dataset.mode);
+  });
+
+  gate.addEventListener('click', e => {
+    const eye = e.target.closest('[data-eye]');
+    if (!eye) return;
+    const input = eye.parentElement.querySelector('input');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    eye.querySelector('i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+    eye.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+    input.focus({ preventScroll: true });
+  });
+
+  // Kekuatan kata sandi (hanya saran, aturan wajibnya minimal 8 karakter)
+  const meter = $('meter'), meterLabel = $('meterLabel');
+  const labels = ['Minimal 8 karakter', 'Lemah', 'Cukup', 'Kuat', 'Sangat kuat'];
+  forms.register.elements.password.addEventListener('input', e => {
+    const p = e.target.value;
+    let level = 0;
+    if (p.length >= 8) {
+      level = 1;
+      if (p.length >= 12) level++;
+      if (/[a-z]/.test(p) && /[A-Z]/.test(p)) level++;
+      if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p)) level++;
+      level = Math.min(level, 4);
+    }
+    meter.dataset.level = level;
+    meterLabel.textContent = labels[level];
+  });
+
+  /* ---------- komunikasi dengan server ---------- */
+  const call = async (action, body) => {
+    try {
+      const res = await fetch('/api/auth?action=' + action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {}),
+        credentials: 'same-origin'
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    } catch {
+      return { ok: false, status: 0, data: { error: 'Tidak bisa terhubung ke server. Periksa koneksi internetmu.' } };
+    }
+  };
+
+  const busy = (form, on) => {
+    form.dataset.busy = on ? '1' : '';
+    const btn = form.querySelector('.auth-btn');
+    btn.disabled = on;
+    btn.classList.toggle('is-busy', on);
+  };
+
+  /* ---------- masuk ---------- */
+  forms.login.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = forms.login;
+    if (f.dataset.busy) return;
+    clearMsg();
+    const email = f.elements.email.value.trim(), password = f.elements.password.value;
+    if (!EMAIL_RE.test(email)) return showError('Masukkan alamat email yang valid.', f.elements.email);
+    if (!password) return showError('Kata sandi wajib diisi.', f.elements.password);
+    busy(f, true);
+    const r = await call('login', { email, password });
+    busy(f, false);
+    if (!r.ok) return showError(r.data.error || 'Gagal masuk. Coba lagi.');
+    f.elements.password.value = '';
+    setUser(r.data.user, true);
+  });
+
+  /* ---------- daftar ---------- */
+  const startCooldown = secs => {
+    clearInterval(timer);
+    const btn = $('resendBtn');
+    let left = Math.max(0, Math.round(secs));
+    const tick = () => {
+      btn.disabled = left > 0;
+      btn.textContent = left > 0 ? `Kirim ulang kode (${left}d)` : 'Kirim ulang kode';
+    };
+    tick();
+    if (left > 0) timer = setInterval(() => { left--; tick(); if (left <= 0) clearInterval(timer); }, 1000);
+  };
+
+  forms.register.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = forms.register;
+    if (f.dataset.busy) return;
+    clearMsg();
+    const name = f.elements.name.value.replace(/\s+/g, ' ').trim();
+    const email = f.elements.email.value.trim().toLowerCase();
+    const password = f.elements.password.value;
+    if (name.length < 2) return showError('Nama minimal 2 karakter.', f.elements.name);
+    if (!EMAIL_RE.test(email)) return showError('Masukkan alamat email yang valid.', f.elements.email);
+    if (password.length < 8) return showError('Kata sandi minimal 8 karakter.', f.elements.password);
+    busy(f, true);
+    const r = await call('register', { name, email, password, hp_check: f.elements.hp_check.value });
+    busy(f, false);
+    // Kode sudah terkirim sebelumnya (masih dalam jeda): lanjut ke kolom kode
+    if (!r.ok && !r.data.sent) return showError(r.data.error || 'Gagal mendaftar. Coba lagi.');
+    pendingEmail = email;
+    forms.otp.elements.code.value = '';
+    setMode('otp');
+    startCooldown(r.data.cooldown || 60);
+    showInfo(r.ok ? 'Kode dikirim. Cek kotak masuk emailmu.' : 'Kode sudah dikirim sebelumnya. Cek kotak masuk emailmu.');
+  });
+
+  /* ---------- kode OTP ---------- */
+  const otpInput = forms.otp.elements.code;
+  otpInput.addEventListener('input', () => {
+    otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6);
+    otpInput.removeAttribute('aria-invalid');
+    if (otpInput.value.length === 6) {
+      forms.otp.requestSubmit ? forms.otp.requestSubmit() : forms.otp.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+  });
+
+  forms.otp.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = forms.otp;
+    if (f.dataset.busy) return;
+    clearMsg();
+    const code = otpInput.value.trim();
+    if (!/^\d{6}$/.test(code)) return showError('Masukkan 6 angka kode verifikasi.', otpInput);
+    busy(f, true);
+    const r = await call('verify', { email: pendingEmail, code });
+    busy(f, false);
+    if (!r.ok) {
+      if (r.data.expired) { setMode('register'); return showError(r.data.error); }
+      otpInput.value = '';
+      return showError(r.data.error || 'Verifikasi gagal. Coba lagi.', otpInput);
+    }
+    forms.register.reset();
+    meter.dataset.level = 0; meterLabel.textContent = labels[0];
+    clearInterval(timer);
+    setUser(r.data.user, true);
+  });
+
+  $('resendBtn').addEventListener('click', async () => {
+    const btn = $('resendBtn');
+    if (btn.disabled) return;
+    clearMsg();
+    btn.disabled = true;
+    const r = await call('resend', { email: pendingEmail });
+    if (r.ok) { startCooldown(r.data.cooldown || 60); showInfo('Kode baru dikirim. Kode lama tidak berlaku lagi.'); return; }
+    if (r.data.expired) { setMode('register'); return showError(r.data.error); }
+    startCooldown(r.data.cooldown || 0);
+    showError(r.data.error || 'Gagal mengirim ulang kode.');
+  });
+
+  $('backBtn').addEventListener('click', () => {
+    clearInterval(timer);
+    setMode('register');
+    forms.register.elements.email.value = pendingEmail;
+  });
+
+  /* ---------- akun & profil ---------- */
+  const tabbar = document.querySelector('.tabbar');
+  const profTab = document.querySelector('[data-go="profile"]');
+  const ROLE = { dev: ['DEV', 'fa-code', 'Developer'], user: ['USER', 'fa-user', 'Pengguna'] };
+  const initial = u => (u.name || u.email || '?').trim().charAt(0).toUpperCase();
+  const fmtDate = ts => ts ? new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
+  let avatarBtn = null, prof = null;
+
+  const paintAvatar = (el, u) => {
+    el.textContent = '';
+    if (!u.avatar) { el.textContent = initial(u); return; }
+    const img = new Image();
+    img.alt = '';
+    img.decoding = 'async';
+    img.onerror = () => { el.textContent = initial(u); };
+    img.src = `/api/auth?action=avatar&v=${u.avatar}`;
+    el.append(img);
+  };
+
+  const fillProfile = () => {
+    if (!prof || !user) return;
+    const [label, icon, title] = ROLE[user.role] || ROLE.user;
+    const q = sel => prof.querySelector(sel);
+    paintAvatar(q('.pf-ava'), user);
+    q('.pf-name').textContent = user.name;
+    const bio = q('.pf-bio');
+    bio.textContent = user.bio || 'Belum ada bio.';
+    bio.classList.toggle('empty', !user.bio);
+    const badge = q('.role-badge');
+    badge.className = 'role-badge ' + (user.role === 'dev' ? 'dev' : 'user');
+    badge.innerHTML = `<i class="fas ${icon}" aria-hidden="true"></i> ${label}`;
+    q('[data-f="email"]').textContent = user.email;
+    q('[data-f="role"]').textContent = title;
+    q('[data-f="since"]').textContent = fmtDate(user.created);
+    q('[data-f="history"]').textContent = (window.aioHistoryCount?.() ?? 0) + ' tautan';
+    q('[data-f="remove"]').hidden = !user.avatar;
+    if (avatarBtn) paintAvatar(avatarBtn, user);
+  };
+
+  // Foto dipotong persegi dan dikecilkan ke 256 px (JPEG) di browser sebelum diunggah
+  const toJpeg = file => new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      if (!side) { URL.revokeObjectURL(url); return reject(new Error('kosong')); }
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, 256, 256);
+      g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('format')); };
+    img.src = url;
+  });
+
+  // Hasil panggilan profil/foto: perbarui tampilan atau tampilkan pesan
+  const applyResult = (r, okMsg) => {
+    if (r.ok) { user = r.data.user; fillProfile(); toast(okMsg); return true; }
+    if (r.status === 401 && r.data.code === 'AUTH_REQUIRED') { dispatchEvent(new Event('aio:auth-required')); return false; }
+    toast(r.data.error || 'Gagal menyimpan. Coba lagi.', 'fa-circle-exclamation');
+    return false;
+  };
+
+  const buildProfile = () => {
+    const el = document.createElement('section');
+    el.className = 'neo-card';
+    el.dataset.view = 'profile';
+    el.id = 'profile';
+    el.innerHTML = `
+      <div class="card-banner"><span class="card-banner-title"><i class="fas fa-user"></i> PROFIL</span></div>
+      <div class="pf-top">
+        <div class="pf-ava-wrap">
+          <div class="pf-ava" role="button" tabindex="0" aria-label="Ganti foto profil"></div>
+          <button type="button" class="pf-cam" aria-label="Pilih foto profil"><i class="fas fa-camera" aria-hidden="true"></i></button>
+        </div>
+        <h2 class="pf-name"></h2>
+        <span class="role-badge user"></span>
+        <p class="pf-bio"></p>
+        <div class="pf-actions">
+          <button type="button" class="extra-btn" data-f="edit"><i class="fas fa-pen" aria-hidden="true"></i> Edit profil</button>
+          <button type="button" class="pf-link" data-f="remove" hidden>Hapus foto</button>
+        </div>
+      </div>
+      <form class="pf-form" novalidate hidden>
+        <label class="field"><span class="field-label">Nama</span>
+          <span class="field-box"><i class="fas fa-user" aria-hidden="true"></i><input type="text" name="name" maxlength="40" autocomplete="name"></span></label>
+        <label class="field"><span class="field-label">Bio</span>
+          <span class="field-box area"><textarea name="bio" rows="3" maxlength="80" placeholder="Ceritakan sedikit tentangmu"></textarea></span>
+          <div class="pf-count"></div></label>
+        <div class="pf-form-btns">
+          <button type="button" class="extra-btn" data-f="cancel">Batal</button>
+          <button type="submit" class="auth-btn">Simpan</button>
+        </div>
+      </form>
+      <div class="pf-rows">
+        <div class="pf-row"><b>Email</b><span data-f="email"></span></div>
+        <div class="pf-row"><b>Peran</b><span data-f="role"></span></div>
+        <div class="pf-row"><b>Bergabung</b><span data-f="since"></span></div>
+        <div class="pf-row"><b>Riwayat unduhan</b><span data-f="history"></span></div>
+      </div>
+      <div class="pf-card-actions"><button type="button" class="extra-btn" data-f="logout"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> Keluar</button></div>
+      <input type="file" accept="image/*" hidden>`;
+
+    const q = sel => el.querySelector(sel);
+    const file = q('input[type=file]'), ava = q('.pf-ava'), form = q('.pf-form'), actions = q('.pf-actions');
+    const count = () => { q('.pf-count').textContent = `${form.elements.bio.value.length}/80`; };
+
+    const pick = () => file.click();
+    ava.onclick = pick;
+    ava.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+    q('.pf-cam').onclick = pick;
+
+    file.onchange = async () => {
+      const f = file.files[0];
+      file.value = '';
+      if (!f) return;
+      if (!f.type.startsWith('image/')) return toast('Pilih file gambar (JPG, PNG, atau WebP).', 'fa-circle-exclamation');
+      if (f.size > 12 * 1024 * 1024) return toast('Ukuran foto maksimal 12 MB.', 'fa-circle-exclamation');
+      ava.classList.add('is-busy');
+      try {
+        const image = await toJpeg(f);
+        applyResult(await call('avatar', { image }), 'Foto profil diperbarui');
+      } catch {
+        toast('Foto tidak bisa dibaca. Coba foto lain.', 'fa-circle-exclamation');
+      }
+      ava.classList.remove('is-busy');
+    };
+
+    q('[data-f="remove"]').onclick = async () => {
+      ava.classList.add('is-busy');
+      applyResult(await call('avatar', { remove: true }), 'Foto profil dihapus');
+      ava.classList.remove('is-busy');
+    };
+
+    const closeForm = () => { form.hidden = true; actions.hidden = false; };
+    q('[data-f="edit"]').onclick = () => {
+      form.elements.name.value = user.name;
+      form.elements.bio.value = user.bio || '';
+      count();
+      form.hidden = false;
+      actions.hidden = true;
+      form.elements.name.focus({ preventScroll: true });
+    };
+    q('[data-f="cancel"]').onclick = closeForm;
+    form.elements.bio.addEventListener('input', count);
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (form.dataset.busy) return;
+      const name = form.elements.name.value.replace(/\s+/g, ' ').trim();
+      const bio = form.elements.bio.value.replace(/\s+/g, ' ').trim();
+      if (name.length < 2) return toast('Nama minimal 2 karakter.', 'fa-circle-exclamation');
+      busy(form, true);
+      const ok = applyResult(await call('profile', { name, bio }), 'Profil disimpan');
+      busy(form, false);
+      if (ok) closeForm();
+    });
+    q('[data-f="logout"]').onclick = () => logout();
+    return el;
+  };
+
+  const renderAccount = () => {
+    avatarBtn?.remove(); prof?.remove(); avatarBtn = prof = null;
+    profTab.hidden = !user;
+    tabbar.classList.toggle('has-profile', !!user);
+    if (!user) return;
+    avatarBtn = document.createElement('button');
+    avatarBtn.type = 'button';
+    avatarBtn.className = 'neo-btn icon-only acct-btn';
+    avatarBtn.title = 'Profilku';
+    avatarBtn.setAttribute('aria-label', 'Profil ' + user.name);
+    avatarBtn.onclick = () => profTab.click();
+    $('themeToggle').after(avatarBtn);
+    prof = buildProfile();
+    document.querySelector('main').append(prof);
+    fillProfile();
+  };
+
+  // Jumlah riwayat bisa berubah, segarkan saat tab Profil dibuka
+  profTab.addEventListener('click', fillProfile);
+
+  const setUser = (u, fresh) => {
+    user = u;
+    flag(!!u);
+    renderAccount();
+    window.aioScopeHistory?.(u ? u.uid : null);
+    if (u) {
+      gate.hidden = true;
+      lock(false);
+      ready();
+      if (fresh) toast(`Halo, ${u.name}!`, 'fa-hand');
+    }
+  };
+
+  const logout = async () => {
+    await call('logout');
+    setUser(null);
+    $('clearBtn').click();
+    document.querySelector('[data-go="home"]').click();
+    forms.login.reset();
+    openGate('login', 'Kamu sudah keluar.');
+  };
+
+  // Server menolak karena sesi habis atau belum login
+  addEventListener('aio:auth-required', () => {
+    setUser(null);
+    openGate('login', 'Sesimu berakhir. Silakan masuk lagi.');
+  });
+
+  /* ---------- cek status saat halaman dibuka ---------- */
+  (async () => {
+    try {
+      const res = await fetch('/api/auth?action=me', { credentials: 'same-origin', cache: 'no-store' });
+      const data = await res.json();
+      enabled = !!data.enabled;
+      if (!enabled) { flag(false); ready(); return; }
+      if (data.user) setUser(data.user);
+      else { setUser(null); openGate('login'); }
+    } catch {
+      ready(); // tanpa server (misalnya offline), aplikasi tetap bisa dibuka
+    }
+  })();
 })();
 </script>
 </body>
