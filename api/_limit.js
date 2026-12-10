@@ -1,7 +1,8 @@
-export async function checkLimit(scope, ip, max, windowSec = 60) {
+// failClosed: untuk fitur akun. Kalau Redis bermasalah, permintaan ditolak (bukan dilewatkan).
+export async function checkLimit(scope, ip, max, windowSec = 60, failClosed = false) {
   const base = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  if (!base || !token) return { ok: true };
+  if (!base || !token) return failClosed ? { ok: false, retryAfter: 30, unavailable: true } : { ok: true };
 
   try {
     // IP di-hash supaya tidak disimpan mentah
@@ -22,7 +23,7 @@ export async function checkLimit(scope, ip, max, windowSec = 60) {
 
     return { ok: first.result <= max, retryAfter: windowSec - (now % windowSec) };
   } catch (e) {
-    console.error('Rate limit dilewati:', e.message);
-    return { ok: true };
+    console.error(failClosed ? 'Rate limit gagal:' : 'Rate limit dilewati:', e.message);
+    return failClosed ? { ok: false, retryAfter: 30, unavailable: true } : { ok: true };
   }
 }
