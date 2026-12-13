@@ -109,3 +109,59 @@ Setiap domain API baru harus dimasukkan ke `allowedHosts` di `api/proxy.js`. Jik
 ## Catatan
 - Pinterest: link streaming `.m3u8` tidak bisa diunduh sebagai satu file video.
 - Unduh hanya konten milikmu atau yang kamu punya izin untuk menyimpannya, dan patuhi ketentuan tiap platform.
+
+## Build Android dengan Capacitor (APK + AAB)
+
+Project ini sudah disiapkan dengan konfigurasi Capacitor. Frontend dan backend Vercel tetap dipisahkan: APK membuka URL production Vercel agar endpoint `/api/auth`, `/api/proxy`, dan `/api/download` tetap satu-origin. Ini penting agar cookie sesi login/OTP tetap berfungsi tanpa mengubah sistem autentikasi.
+
+### 1. URL production sudah dikonfigurasi
+
+Aplikasi sudah diarahkan ke `https://onyxdl.vercel.app`. URL ini dipakai sebagai origin frontend sekaligus API agar login, OTP, cookie sesi, dan download tetap menggunakan backend Vercel yang sama. Jika domain production berubah, perbarui `server.url` dan `allowNavigation` di `capacitor.config.ts`.
+
+### 2. Persyaratan build
+
+- Node.js 20 atau lebih baru
+- Android Studio versi stabil
+- Android SDK dan platform-tools
+- JDK 17 (umumnya disediakan/diatur oleh Android Studio)
+
+### 3. Buat platform Android dan sinkronkan
+
+```bash
+npm install
+npx cap add android
+npx cap sync android
+```
+
+Jika folder `android/` sudah ada, jangan jalankan `cap add` lagi; cukup jalankan `npx cap sync android`.
+
+### 4. Build APK debug
+
+```bash
+cd android
+./gradlew assembleDebug
+```
+
+APK debug berada di:
+`android/app/build/outputs/apk/debug/app-debug.apk`
+
+### 5. Build AAB release
+
+Buat keystore release sendiri terlebih dahulu melalui Android Studio atau `keytool`, lalu atur signing config release di `android/app/build.gradle`. Setelah itu:
+
+```bash
+cd android
+./gradlew bundleRelease
+```
+
+AAB berada di:
+`android/app/build/outputs/bundle/release/app-release.aab`
+
+Jangan membagikan file keystore atau password signing. APK debug bukan pengganti APK release yang ditandatangani untuk distribusi.
+
+### Catatan penting
+
+- `api/` tetap dipakai oleh Vercel dan tidak disalin ke APK.
+- `server.url` saat ini menunjuk ke `https://onyxdl.vercel.app`; aplikasi membutuhkan koneksi internet untuk memuat website dan backend tersebut.
+- Perubahan website yang sudah dideploy ke Vercel otomatis terlihat di aplikasi karena aplikasi memuat URL production tersebut.
+- Pastikan environment variables Vercel (Upstash, AUTH_SECRET, Gmail) tetap terpasang.

@@ -1,0 +1,5 @@
+All-In-One Downloader
+Package ID: com.allinone.downloader
+Production URL: https://onyxdl.vercel.app
+Build system: Capacitor 7
+Outputs: APK (debug/release) and AAB (release)
