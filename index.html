@@ -1050,6 +1050,8 @@
 <style id="profile-ui">
   .tabbar button[hidden] { display: none; }
   .tabbar.has-profile { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  html.has-user .tabbar { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  html.has-user .tabbar button[data-go="profile"][hidden] { display: flex; }
   body[data-tab="profile"] [data-view="profile"] { display: block !important; }
   .nav-actions .acct-btn { overflow: hidden; padding: 0; }
   .acct-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1092,7 +1094,7 @@
 </style>
 </head>
 <body data-tab="home">
-<script>try{var d=document.documentElement;if(localStorage.getItem('nexus_theme')==='dark')document.body.classList.add('dark');if(!localStorage.getItem('aio_u')){d.classList.add('auth-wait');setTimeout(function(){d.classList.remove('auth-wait')},3000)}}catch(e){}</script>
+<script>try{var d=document.documentElement;if(localStorage.getItem('nexus_theme')==='dark')document.body.classList.add('dark');if(localStorage.getItem('aio_u'))d.classList.add('has-user');if(!localStorage.getItem('aio_u')){d.classList.add('auth-wait');setTimeout(function(){d.classList.remove('auth-wait')},3000)}}catch(e){}</script>
 
 <header class="topbar">
   <div class="container topbar-inner">
@@ -3192,6 +3194,7 @@
     avatarBtn?.remove(); prof?.remove(); avatarBtn = prof = null;
     profTab.hidden = !user;
     tabbar.classList.toggle('has-profile', !!user);
+    document.documentElement.classList.toggle('has-user', !!user);
     if (!user) return;
     avatarBtn = document.createElement('button');
     avatarBtn.type = 'button';
