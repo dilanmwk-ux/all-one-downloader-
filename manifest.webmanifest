@@ -1,10 +1,10 @@
-{
+
   "name": "All-In-One Downloader",
   "short_name": "All In One",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#b8ff00",
-  "theme_color": "#b8ff00",
+  "background_color": "#f7f5ee",
+  "theme_color": "#f7f5ee",
   "icons": [
     {
       "src": "icon-192.png",
