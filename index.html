@@ -2,11 +2,12 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>All-In-One Downloader — Neobrutalism Media Utility</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#b8ff00">
+<meta name="theme-color" content="#f7f5ee">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="Utilitas pengunduh cepat untuk Apple Music, Instagram, TikTok, Spotify, CapCut, MediaFire, Facebook, Pinterest, dan YouTube." />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -53,7 +54,8 @@
     --shadow-color: #000000;
   }
 
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; background-color: #f7f5ee; min-height: 100%; }
+  html:has(body.dark) { background-color: #121212; }
 
   body {
     font-family: var(--font-display);
@@ -1091,15 +1093,16 @@
 </style>
 <style id="splash-ui">
   /* Layar pembuka saat aplikasi dibuka dari shortcut (mode terpasang) */
-  .splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px)); background: #b8ff01; color: #0f0f0f; text-align: center; --ink: #0f0f0f; --ink-dim: #1f1f23; --bg: #f7f5ee; --border-color: #000; --shadow-color: #000; opacity: 1; transition: opacity .4s ease; }
+  .splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px)); background: #f7f5ee; color: #0f0f0f; text-align: center; --ink: #0f0f0f; --ink-dim: #1f1f23; --bg: #f7f5ee; --border-color: #000; --shadow-color: #000; opacity: 1; transition: opacity .4s ease; }
   .splash[hidden] { display: none; }
+  body.dark .splash { background: #f7f5ee; }
   .splash.out { opacity: 0; pointer-events: none; }
-  .sp-logo { position: relative; width: 104px; height: 104px; display: grid; place-items: center; background: #0f0f0f; color: #b8ff01; border: 4px solid #000; border-radius: 16px; box-shadow: 7px 7px 0 #fff; margin-bottom: 30px; overflow: hidden; }
+  .sp-logo { position: relative; width: 104px; height: 104px; display: grid; place-items: center; background: #0f0f0f; color: #b8ff01; border: 4px solid #000; border-radius: 16px; box-shadow: 7px 7px 0 #000; margin-bottom: 30px; overflow: hidden; }
   .sp-logo::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 20px; height: 5px; border-radius: 3px; background: #b8ff01; }
   .sp-logo svg { margin-top: -12px; }
   .splash .wordmark { align-items: center; gap: 8px; }
   .splash .wm-title { font-size: clamp(1.7rem, 8vw, 2.2rem); gap: 8px; }
-  .splash .wm-title b { background: #fff; box-shadow: 3px 3px 0 #000; }
+  .splash .wm-title b { background: #b8ff01; box-shadow: 3px 3px 0 #000; }
   .splash .wm-sub { font-size: clamp(.64rem, 2.8vw, .78rem); color: #1f1f23; margin-right: -0.34em; }
   .sp-count { margin-top: 44px; display: flex; align-items: baseline; justify-content: center; min-width: 5ch; font-family: var(--font-mono); font-weight: 700; font-size: 3.4rem; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
   .sp-count small { font-size: 1.3rem; margin-left: 3px; letter-spacing: 0; }
