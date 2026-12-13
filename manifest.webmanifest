@@ -3,8 +3,8 @@
   "short_name": "All In One",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f7f5ee",
-  "theme_color": "#f7f5ee",
+  "background_color": "#b8ff00",
+  "theme_color": "#b8ff00",
   "icons": [
     {
       "src": "icon-192.png",
